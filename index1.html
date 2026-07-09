@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>看護英GO GO GO!!</title>
+<style>
+  :root{
+    --ink:#0f2a4a;
+    --paper:#fdfbf5;
+    --blue:#2b7fd4;
+    --blue-deep:#1657a0;
+    --coral:#ff5a5f;
+    --coral-deep:#e63946;
+    --gold:#ffc23c;
+    --green:#2fbf71;
+    --mint:#eafaf1;
+    --shadow:6px 6px 0 var(--ink);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(43,127,212,.18), transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(255,90,95,.16), transparent 45%),
+      repeating-linear-gradient(45deg, #fdfbf5 0 22px, #f6f1e4 22px 44px);
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    padding:14px;
+  }
+  .device{
+    width:100%;max-width:440px;
+    background:var(--paper);
+    border:4px solid var(--ink);
+    border-radius:26px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    position:relative;
+  }
+  .screen{padding:22px 20px 26px;min-height:560px;display:flex;flex-direction:column;}
+
+  .hud{
+    display:flex;justify-content:space-between;align-items:center;
+    border:3px solid var(--ink);border-radius:14px;
+    padding:8px 12px;margin-bottom:16px;background:#fff;
+    box-shadow:3px 3px 0 var(--ink);
+  }
+  .hud .stagechip{font-weight:800;font-size:13px;letter-spacing:.02em;}
+  .hud .stagechip b{color:var(--blue-deep);font-size:16px;}
+  .hearts{display:flex;gap:4px;}
+  .heart{width:22px;height:22px;transition:transform .25s, opacity .25s;}
+  .heart.lost{opacity:.18;transform:scale(.7) rotate(-12deg);}
+
+  .title-wrap{text-align:center;margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:6px;}
+  .namebox{width:100%;margin-top:16px;display:flex;flex-direction:column;gap:6px;align-items:stretch;}
+  .namelabel{font-size:12.5px;font-weight:800;color:var(--blue-deep);text-align:left;}
+  .nameinput{
+    font-family:inherit;font-weight:800;font-size:18px;text-align:center;
+    padding:13px 14px;border:3px solid var(--ink);border-radius:14px;
+    background:#fff;color:var(--ink);box-shadow:3px 3px 0 var(--ink);width:100%;
+  }
+  .nameinput:focus{outline:none;border-color:var(--blue);box-shadow:3px 3px 0 var(--blue);}
+  .namehint{font-size:12px;font-weight:700;color:var(--coral-deep);min-height:16px;text-align:left;}
+  .playerchip{
+    display:inline-block;background:#fff;border:3px solid var(--ink);border-radius:20px;
+    padding:5px 16px;font-weight:900;font-size:15px;box-shadow:3px 3px 0 var(--ink);
+  }
+  .playerchip .who{color:var(--blue-deep);}
+  .cross{
+    width:66px;height:66px;border-radius:16px;background:var(--coral);
+    border:4px solid var(--ink);position:relative;box-shadow:4px 4px 0 var(--ink);
+    margin-bottom:6px;transform:rotate(-6deg);
+  }
+  .cross::before,.cross::after{content:"";position:absolute;background:#fff;border-radius:3px;}
+  .cross::before{width:34px;height:12px;top:23px;left:12px;}
+  .cross::after{width:12px;height:34px;top:12px;left:23px;}
+  .kanji-title{font-size:34px;font-weight:900;letter-spacing:.01em;line-height:1.1;}
+  .gogo{
+    font-size:44px;font-weight:900;font-style:italic;line-height:.95;
+    background:linear-gradient(180deg,var(--gold),var(--coral));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:2px 2px 0 rgba(15,42,74,.15);letter-spacing:-.01em;
+  }
+  .sub{font-size:13px;font-weight:700;color:var(--blue-deep);margin-top:2px;}
+  .rules{
+    text-align:left;background:var(--mint);border:3px solid var(--ink);
+    border-radius:14px;padding:12px 14px;margin:18px 0 4px;font-size:12.5px;line-height:1.7;
+    box-shadow:3px 3px 0 var(--ink);
+  }
+  .rules b{color:var(--coral-deep);}
+
+  .btn{
+    font-family:inherit;font-weight:800;cursor:pointer;
+    border:3px solid var(--ink);border-radius:14px;
+    padding:15px 18px;font-size:17px;width:100%;
+    background:var(--blue);color:#fff;box-shadow:4px 4px 0 var(--ink);
+    transition:transform .06s, box-shadow .06s;
+  }
+  .btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink);}
+  .btn.go{background:var(--coral);font-size:20px;margin-top:14px;}
+  .btn.ghost{background:#fff;color:var(--ink);}
+
+  .qtop{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:var(--blue-deep);margin-bottom:8px;}
+  .progress{height:10px;background:#e7e0cf;border:2px solid var(--ink);border-radius:8px;overflow:hidden;margin-bottom:10px;}
+  .bar{height:100%;width:0;background:var(--gold);transition:width .35s;}
+  .timerwrap{display:flex;align-items:center;gap:8px;margin-bottom:16px;}
+  .timeicon{font-size:16px;}
+  .timetrack{flex:1;height:12px;background:#e7e0cf;border:2px solid var(--ink);border-radius:8px;overflow:hidden;}
+  .timebar{height:100%;width:100%;background:var(--green);transition:width .1s linear, background .3s;}
+  .timenum{font-weight:900;font-size:16px;min-width:26px;text-align:right;font-variant-numeric:tabular-nums;}
+  .timerwrap.danger .timenum{animation:pulse .5s infinite;}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+  .qcard{
+    background:#fff;border:3px solid var(--ink);border-radius:16px;
+    padding:20px 16px;text-align:center;box-shadow:4px 4px 0 var(--ink);margin-bottom:16px;
+  }
+  .qtag{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--blue-deep);
+    padding:3px 10px;border-radius:20px;margin-bottom:12px;letter-spacing:.03em;}
+  .qtext{font-size:22px;font-weight:900;line-height:1.4;word-break:break-word;}
+  .qtext .en{color:var(--coral-deep);}
+  .opts{display:flex;flex-direction:column;gap:10px;}
+  .opt{
+    font-family:inherit;text-align:left;cursor:pointer;
+    border:3px solid var(--ink);border-radius:13px;
+    background:#fff;padding:14px 15px;font-size:15.5px;font-weight:700;
+    box-shadow:3px 3px 0 var(--ink);transition:transform .06s, box-shadow .06s;
+    display:flex;align-items:center;gap:11px;
+  }
+  .opt:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink);}
+  .opt .key{flex:0 0 26px;height:26px;border-radius:8px;background:var(--gold);
+    border:2px solid var(--ink);display:grid;place-items:center;font-weight:900;font-size:14px;}
+  .opt.correct{background:var(--green);color:#fff;}
+  .opt.correct .key{background:#fff;color:var(--green);}
+  .opt.wrong{background:var(--coral);color:#fff;}
+  .opt.wrong .key{background:#fff;color:var(--coral-deep);}
+  .opt.disabled{pointer-events:none;opacity:.9;}
+  .opt.dim{opacity:.4;}
+
+  .feedback{text-align:center;font-weight:900;font-size:18px;margin-top:14px;min-height:26px;}
+  .feedback.ok{color:var(--green);}
+  .feedback.ng{color:var(--coral-deep);}
+
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+  .shake{animation:shake .4s;}
+  @keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+  .pop{animation:pop .3s;}
+
+  .center-card{margin:auto 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;}
+  .bigemoji{font-size:64px;line-height:1;}
+  .headline{font-size:30px;font-weight:900;}
+  .headline.win{color:var(--green);}
+  .headline.lose{color:var(--coral-deep);}
+  .scoreline{font-size:16px;font-weight:800;background:#fff;border:3px solid var(--ink);
+    border-radius:12px;padding:10px 18px;box-shadow:3px 3px 0 var(--ink);}
+  .scoreline .num{color:var(--blue-deep);font-size:24px;}
+  .stagedots{display:flex;gap:8px;justify-content:center;margin:6px 0;}
+  .sdot{width:15px;height:15px;border-radius:50%;border:2px solid var(--ink);background:#fff;}
+  .sdot.done{background:var(--green);}
+  .sdot.now{background:var(--gold);}
+
+  .ryota{
+    margin-top:8px;background:var(--gold);border:4px solid var(--ink);border-radius:16px;
+    padding:16px 14px;font-size:19px;font-weight:900;line-height:1.5;box-shadow:4px 4px 0 var(--ink);
+    animation:pop .4s;
+  }
+  .ryota .spark{font-size:22px;}
+  .foot{text-align:center;font-size:10.5px;color:#8a8375;margin-top:14px;font-weight:600;}
+</style>
+</head>
+<body>
+<div class="device">
+  <div class="screen" id="screen"></div>
+</div>
+
+<script>
+/* =========================================================
+   看護英GO GO GO!!  —  50問 / 5ステージ（各10問）
+   各ステージ 2ミスでゲームオーバー / 全5ステージ制覇でクリア
+   （＝ミスは最大5回まで → クリア時は必ず45問以上正解）
+   レベル：CEFR A2〜B1
+========================================================= */
+
+const HEART = '<svg class="heart" viewBox="0 0 24 24" fill="#ff5a5f" stroke="#0f2a4a" stroke-width="2"><path d="M12 21s-8-5.3-8-11.1C4 6.6 6.2 5 8.4 5c1.6 0 2.9.9 3.6 2 .7-1.1 2-2 3.6-2C18.8 5 21 6.6 21 9.9 21 15.7 12 21 12 21z"/></svg>';
+
+const STAGES = [
+  {
+    name:"診療科", tag:"DEPARTMENTS", emoji:"🏥",
+    q:[
+      {q:'<span class="en">internal medicine</span> の意味は？', tag:"英→日", a:"内科", d:["外科","小児科","皮膚科"]},
+      {q:'「整形外科」を英語で？', tag:"日→英", a:"orthopedics", d:["obstetrics","pediatrics","urology"]},
+      {q:'<span class="en">psychiatry</span> の意味は？', tag:"英→日", a:"精神科", d:["神経内科","皮膚科","眼科"]},
+      {q:'「産科・婦人科」を英語で？', tag:"日→英", a:"obstetrics / gynecology", d:["pediatrics","urology","dermatology"]},
+      {q:'<span class="en">anesthesiology</span> の意味は？', tag:"英→日", a:"麻酔科", d:["放射線科","神経内科","外科"]},
+      {q:'「脳神経外科」を英語で？', tag:"日→英", a:"neurosurgery", d:["cardiosurgery","neurology","orthopedics"]},
+      {q:'X線(X-ray)の検査が必要な患者。何科へ？', tag:"場面", a:"radiology", d:["dentistry","psychiatry","urology"]},
+      {q:'<span class="en">ophthalmology</span> の意味は？', tag:"英→日", a:"眼科", d:["耳鼻咽喉科","皮膚科","泌尿器科"]},
+      {q:'「耳鼻咽喉科(ENT)」を英語で？', tag:"日→英", a:"otorhinolaryngology", d:["ophthalmology","dermatology","cardiosurgery"]},
+      {q:'心臓の手術が必要な患者。何科へ？', tag:"場面", a:"cardiosurgery", d:["internal medicine","dermatology","pediatrics"]},
+    ]
+  },
+  {
+    name:"かぜ・消化器", tag:"COLD & GI", emoji:"🤒",
+    q:[
+      {q:'<span class="en">runny nose</span> の意味は？', tag:"英→日", a:"鼻水", d:["鼻づまり","くしゃみ","せき"]},
+      {q:'「くしゃみ」を英語で？', tag:"日→英", a:"sneezing", d:["coughing","shivers","burping"]},
+      {q:'<span class="en">sore throat</span> の意味は？', tag:"英→日", a:"のどの痛み", d:["頭痛","耳痛","胸の痛み"]},
+      {q:'「寒気」を英語で？', tag:"日→英", a:"shivers", d:["fever","sweat","cramps"]},
+      {q:'<span class="en">muscular aches</span> の意味は？', tag:"英→日", a:"筋肉の痛み", d:["関節の痛み","腹痛","背中の痛み"]},
+      {q:'<span class="en">constipation</span> の意味は？', tag:"英→日", a:"便秘", d:["下痢","吐き気","ガス"]},
+      {q:'「食欲不振」を英語で？', tag:"日→英", a:"appetite loss", d:["shortness of breath","upset stomach","sore throat"]},
+      {q:'<span class="en">bloody stool</span> の意味は？', tag:"英→日", a:"血便", d:["吐血","鼻血","血尿"]},
+      {q:'「胃の不調」を英語で？', tag:"日→英", a:"upset stomach", d:["stomachache","appetite loss","abdominal pain"]},
+      {q:'<span class="en">vomiting of blood</span> の意味は？', tag:"英→日", a:"吐血", d:["血便","鼻血","便秘"]},
+    ]
+  },
+  {
+    name:"体の部位", tag:"BODY PARTS", emoji:"🦴",
+    q:[
+      {q:'<span class="en">thigh</span> の意味は？', tag:"英→日", a:"大腿(太もも)", d:["ふくらはぎ","すね","膝"]},
+      {q:'「ふくらはぎ」を英語で？', tag:"日→英", a:"calf", d:["ankle","heel","sole"]},
+      {q:'<span class="en">heel</span> の意味は？', tag:"英→日", a:"かかと", d:["足の裏","足首","足の指"]},
+      {q:'「手のひら」を英語で？', tag:"日→英", a:"palm", d:["wrist","thumb","nail"]},
+      {q:'<span class="en">liver</span> の意味は？', tag:"英→日", a:"肝臓", d:["腎臓","脾臓","膵臓"]},
+      {q:'「膀胱」を英語で？', tag:"日→英", a:"bladder", d:["kidney","gallbladder","uterus"]},
+      {q:'<span class="en">pancreas</span> の意味は？', tag:"英→日", a:"膵臓", d:["肝臓","脾臓","胆嚢"]},
+      {q:'「胆嚢」を英語で？', tag:"日→英", a:"gallbladder", d:["bladder","spleen","appendix"]},
+      {q:'<span class="en">small intestine</span> の意味は？', tag:"英→日", a:"小腸", d:["大腸","直腸","結腸"]},
+      {q:'「虫垂」を英語で？', tag:"日→英", a:"appendix", d:["rectum","colon","duodenum"]},
+    ]
+  },
+  {
+    name:"痛み・症状", tag:"PAIN & MORE", emoji:"💢",
+    q:[
+      {q:'<span class="en">throbbing pain</span> の意味は？', tag:"英→日", a:"ずきずきする痛み", d:["刺すような痛み","鈍い痛み","激しい痛み"]},
+      {q:'「刺すような痛み」を英語で？', tag:"日→英", a:"stabbing pain", d:["dull pain","severe pain","gripping pain"]},
+      {q:'<span class="en">dull pain</span> の意味は？', tag:"英→日", a:"鈍い痛み", d:["激しい痛み","ずきずきする痛み","しめつけられる痛み"]},
+      {q:'<span class="en">numbness</span> の意味は？', tag:"英→日", a:"しびれ", d:["むくみ","動悸","発疹"]},
+      {q:'「腫れ(むくみ)」を英語で？', tag:"日→英", a:"swelling", d:["numbness","itching","bleeding"]},
+      {q:'<span class="en">palpitations</span> の意味は？', tag:"英→日", a:"動悸", d:["不眠","めまい","寒気"]},
+      {q:'「不眠」を英語で？', tag:"日→英", a:"insomnia", d:["dizziness","tiredness","nausea"]},
+      {q:'<span class="en">shortness of breath</span> の意味は？', tag:"英→日", a:"息切れ", d:["胸の痛み","のどの痛み","せき"]},
+      {q:'「かゆみ」を英語で？', tag:"日→英", a:"itching", d:["bleeding","swelling","soreness"]},
+      {q:'<span class="en">eruption / rash</span> の意味は？', tag:"英→日", a:"発疹", d:["出血","腫れ","かゆみ"]},
+    ]
+  },
+  {
+    name:"会話表現", tag:"AT THE HOSPITAL", emoji:"💬",
+    q:[
+      {q:'看護師：「どんな症状ですか」を英語で？', tag:"表現", a:"What are your symptoms?", d:["Where does it hurt?","Do you have a fever?","How long have you been coughing?"]},
+      {q:'<span class="en">How long have you been coughing?</span> の答えは？', tag:"応答", a:"I've been coughing since yesterday.", d:["I coughed twice.","Yes, I do.","It's here."]},
+      {q:'「頭痛はどのくらい続いていますか」を英語で？', tag:"表現", a:"How long have you had a headache?", d:["How many times did you vomit?","What kind of pain is it?","When did it start?"]},
+      {q:'<span class="en">Where does it hurt?</span> の答えは？', tag:"応答", a:"It hurts here.", d:["For three days.","Twice.","No, I don't."]},
+      {q:'<span class="en">What kind of pain is it?</span> の答えは？', tag:"応答", a:"It's a sharp, stabbing pain.", d:["For two days.","Three times.","Since yesterday."]},
+      {q:'「左足にしびれを感じます」を英語で？', tag:"用例", a:"I feel numbness in my left foot.", d:["I have a pain in my knee.","My arm is swollen.","I have a rash on my leg."]},
+      {q:'<span class="en">Is it getting worse, quickly or gradually?</span> の gradually の意味は？', tag:"語い", a:"徐々に", d:["急速に","ときどき","まったく"]},
+      {q:'<span class="en">When did the diarrhea first start?</span> の答えは？', tag:"応答", a:"It started two days ago.", d:["Three times.","Here.","Yes, I do."]},
+      {q:'「のどに何かがつまった感じがします」に近い英語は？', tag:"用例", a:"Something is stuck in my throat.", d:["I have a sore throat.","My throat is dry.","I have a cough."]},
+      {q:'<span class="en">How did you hurt yourself?</span> の答えは？', tag:"応答", a:"I hurt myself playing golf.", d:["It's a dull pain.","For three days.","It hurts here."]},
+    ]
+  },
+];
+
+const TOTAL = 50;   // 総問題数
+const PASS  = 45;   // クリア時に保証される最低正解数（表示用）
+const LIVES = 2;    // このミス回数でゲームオーバー（＝1ミスまで生き残れる）
+const QTIME = 20;   // 1問あたりの制限時間（秒）
+const LIMIT = 20;   // 1問の制限時間（秒）
+
+let state = {stage:0, q:0, mistakes:0, totalCorrect:0, locked:false};
+let savedName = "";
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+let timerId = null;
+let timeLeft = 0;
+const scr = document.getElementById('screen');
+
+function clearTimer(){ if(timerId){ clearInterval(timerId); timerId=null; } }
+function startTimer(){
+  clearTimer();
+  timeLeft = LIMIT;
+  const numEl=document.getElementById('tnum'), barEl=document.getElementById('tbar');
+  updateTimerUI(numEl,barEl);
+  timerId=setInterval(()=>{
+    timeLeft -= 0.1;
+    if(timeLeft<=0){ timeLeft=0; updateTimerUI(numEl,barEl); clearTimer(); timeUp(); return; }
+    updateTimerUI(numEl,barEl);
+  },100);
+}
+function updateTimerUI(numEl,barEl){
+  if(numEl) numEl.textContent = Math.ceil(timeLeft)+'s';
+  if(barEl){
+    barEl.style.width = (timeLeft/LIMIT*100)+'%';
+    barEl.style.background = timeLeft<=5 ? 'var(--coral)' : 'var(--green)';
+  }
+  if(numEl) numEl.style.color = timeLeft<=5 ? 'var(--coral-deep)' : 'var(--blue-deep)';
+}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function renderTitle(){
+  if(typeof state!=='undefined' && state.timerId){ clearInterval(state.timerId); }
+  state = {stage:0, q:0, mistakes:0, totalCorrect:0, locked:false, timerId:null, timeLeft:QTIME};
+  scr.innerHTML = `
+    <div class="title-wrap">
+      <div class="cross"></div>
+      <div class="kanji-title">看護英</div>
+      <div class="gogo">GO GO GO!!</div>
+      <div class="sub">Nursing English Quest ・ CEFR A2〜B1</div>
+      <div class="rules">
+        ぜんぶで <b>50問</b>・<b>5ステージ</b>（各10問）<br>
+        ①診療科 → ②かぜ・消化器 → ③体の部位 → ④痛み・症状 → ⑤会話<br>
+        1問 <b>20秒</b> の制限時間 ⏱（時間切れはミス）<br>
+        各ステージ <b>2回ミスでゲームオーバー</b> 💔<br>
+        全ステージ制覇で <b>クリア！</b>（45問以上正解でクリア）
+      </div>
+      <div class="namebox">
+        <label class="namelabel" for="nameInput">プレーヤー名を入れてね</label>
+        <input class="nameinput" id="nameInput" type="text" maxlength="16"
+               placeholder="なまえ（例：田中はな）" value="${escapeHTML(savedName)}"
+               onkeydown="if(event.key==='Enter')beginGame()">
+        <div class="namehint" id="nameHint"></div>
+      </div>
+      <button class="btn go pop" onclick="beginGame()">▶ スタート</button>
+    </div>
+    <div class="foot">for 看護科 English ・ made with ❤</div>`;
+  const inp=document.getElementById('nameInput');
+  if(inp) setTimeout(()=>inp.focus(),50);
+}
+
+function beginGame(){
+  const inp=document.getElementById('nameInput');
+  const name=(inp?inp.value:'').trim();
+  if(!name){
+    const hint=document.getElementById('nameHint');
+    if(hint) hint.textContent="⚠ なまえを入れてからスタート！";
+    if(inp){ inp.focus(); inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); }
+    return;
+  }
+  savedName=name;
+  startStage(0);
+}
+
+function startStage(i){
+  state.stage=i; state.q=0; state.mistakes=0; state.locked=false;
+  const s=STAGES[i];
+  const dots = STAGES.map((_,k)=>`<div class="sdot ${k<i?'done':(k===i?'now':'')}"></div>`).join('');
+  scr.innerHTML=`
+    <div class="center-card">
+      <div class="stagedots">${dots}</div>
+      <div class="bigemoji">${s.emoji}</div>
+      <div class="qtag" style="font-size:13px;">STAGE ${i+1} / 5</div>
+      <div class="headline">${s.name}</div>
+      <div class="sub" style="font-size:14px;">${s.tag}</div>
+      <div class="scoreline" style="margin-top:10px;">10問中 <span class="num">2ミス</span> でOVER</div>
+      <button class="btn go" onclick="renderQuestion()">GO! ▶</button>
+    </div>`;
+}
+
+function renderQuestion(){
+  state.locked=false;
+  const s=STAGES[state.stage];
+  const item=s.q[state.q];
+  const opts=shuffle([{t:item.a,ok:true}, ...item.d.map(t=>({t,ok:false}))]);
+  const keys=['A','B','C','D'];
+  const heartsHtml=Array.from({length:LIVES}).map((_,k)=>{
+    const lost = k < state.mistakes;
+    return HEART.replace('class="heart"', `class="heart ${lost?'lost':''}"`);
+  }).join('');
+  const pct = (state.q/10)*100;
+
+  scr.innerHTML=`
+    <div class="hud">
+      <div class="stagechip">STAGE <b>${state.stage+1}</b> ・ ${s.name}</div>
+      <div class="hearts">${heartsHtml}</div>
+    </div>
+    <div class="qtop"><span>Q ${state.q+1} / 10</span><span>正解 ${state.totalCorrect} / ${TOTAL}</span></div>
+    <div class="progress"><div class="bar" style="width:${pct}%"></div></div>
+    <div class="timerwrap" id="timerwrap">
+      <span class="timeicon">⏱</span>
+      <div class="timetrack"><div class="timebar" id="timebar"></div></div>
+      <span class="timenum" id="timenum">${QTIME}</span>
+    </div>
+    <div class="qcard pop" id="qcard">
+      <div class="qtag">${item.tag}</div>
+      <div class="qtext">${item.q}</div>
+    </div>
+    <div class="opts" id="opts">
+      ${opts.map((o,idx)=>`
+        <button class="opt" data-ok="${o.ok}" onclick="answer(this)">
+          <span class="key">${keys[idx]}</span><span>${o.t}</span>
+        </button>`).join('')}
+    </div>
+    <div class="feedback" id="fb"></div>`;
+
+  startTimer();
+}
+
+/* ---------- TIMER ---------- */
+function startTimer(){
+  stopTimer();
+  state.timeLeft = QTIME;
+  updateTimerUI();
+  state.timerId = setInterval(()=>{
+    state.timeLeft -= 0.1;
+    if(state.timeLeft <= 0){
+      state.timeLeft = 0;
+      updateTimerUI();
+      stopTimer();
+      handleTimeout();
+      return;
+    }
+    updateTimerUI();
+  }, 100);
+}
+function stopTimer(){
+  if(state.timerId){ clearInterval(state.timerId); state.timerId=null; }
+}
+function updateTimerUI(){
+  const bar=document.getElementById('timebar');
+  const num=document.getElementById('timenum');
+  const wrap=document.getElementById('timerwrap');
+  if(!bar||!num) return;
+  bar.style.width = Math.max(0, state.timeLeft/QTIME*100) + '%';
+  num.textContent = Math.ceil(state.timeLeft);
+  const danger = state.timeLeft <= 5;
+  bar.style.background = danger ? 'var(--coral)' : (state.timeLeft<=10 ? 'var(--gold)' : 'var(--green)');
+  if(wrap){ danger ? wrap.classList.add('danger') : wrap.classList.remove('danger'); }
+}
+
+/* ---------- ANSWER / TIMEOUT ---------- */
+function answer(btn){
+  if(state.locked) return;
+  reveal(btn, btn.dataset.ok==='true');
+}
+function handleTimeout(){
+  if(state.locked) return;
+  reveal(null, false);   // 時間切れ＝不正解あつかい
+}
+function reveal(chosenBtn, ok){
+  state.locked=true;
+  stopTimer();
+  document.querySelectorAll('.opt').forEach(b=>{
+    b.classList.add('disabled');
+    if(b.dataset.ok==='true') b.classList.add('correct');
+    else b.classList.add('dim');
+  });
+  const fb=document.getElementById('fb');
+  if(ok){
+    state.totalCorrect++;
+    fb.textContent="⭕ せいかい！";
+    fb.className="feedback ok";
+    const qc=document.getElementById('qcard'); if(qc) qc.classList.add('pop');
+  }else{
+    state.mistakes++;
+    if(chosenBtn){ chosenBtn.classList.remove('dim'); chosenBtn.classList.add('wrong'); fb.textContent="❌ ざんねん…"; }
+    else { fb.textContent="⏰ 時間切れ…"; }
+    fb.className="feedback ng";
+    const dev=document.querySelector('.device'); if(dev){ dev.classList.add('shake'); setTimeout(()=>dev.classList.remove('shake'),420); }
+    const hearts=document.querySelectorAll('.hud .heart');
+    if(hearts[state.mistakes-1]) hearts[state.mistakes-1].classList.add('lost');
+  }
+  setTimeout(next, ok?850:1150);
+}
+
+function next(){
+  if(state.mistakes>=LIVES){ return renderGameOver(); }
+  state.q++;
+  if(state.q>=10){ return renderStageClear(); }
+  renderQuestion();
+}
+
+function renderStageClear(){
+  stopTimer();
+  const isLast = state.stage>=STAGES.length-1;
+  if(isLast) return renderVictory();
+  const dots = STAGES.map((_,k)=>`<div class="sdot ${k<=state.stage?'done':''}"></div>`).join('');
+  scr.innerHTML=`
+    <div class="center-card">
+      <div class="bigemoji">🎉</div>
+      <div class="headline win">STAGE ${state.stage+1} クリア！</div>
+      <div class="stagedots">${dots}</div>
+      <div class="scoreline">ここまで正解 <span class="num">${state.totalCorrect}</span> / ${TOTAL}</div>
+      <button class="btn go" onclick="startStage(${state.stage+1})">次のステージへ ▶</button>
+    </div>
+    <div class="foot">のこり ${STAGES.length-state.stage-1} ステージ！</div>`;
+}
+
+function renderGameOver(){
+  stopTimer();
+  const who=escapeHTML(savedName||"プレーヤー");
+  scr.innerHTML=`
+    <div class="center-card">
+      <div class="bigemoji">💔</div>
+      <div class="playerchip"><span class="who">${who}</span> さん</div>
+      <div class="headline lose">GAME OVER</div>
+      <div class="sub" style="font-size:14px;">STAGE ${state.stage+1}（${STAGES[state.stage].name}）で2ミス…</div>
+      <div class="scoreline">ここまで正解 <span class="num">${state.totalCorrect}</span> / ${TOTAL}</div>
+      <button class="btn go" onclick="startStage(${state.stage})">このステージからリトライ ▶</button>
+      <button class="btn ghost" onclick="renderTitle()" style="margin-top:10px;">最初から</button>
+    </div>
+    <div class="foot">教科書をもう一度チェックして再チャレンジ！</div>`;
+}
+
+function renderVictory(){
+  const who=escapeHTML(savedName||"プレーヤー");
+  scr.innerHTML=`
+    <div class="center-card">
+      <div class="bigemoji">🏆</div>
+      <div class="playerchip"><span class="who">${who}</span> さん</div>
+      <div class="headline win">ALL CLEAR!!</div>
+      <div class="scoreline">最終スコア <span class="num">${state.totalCorrect}</span> / ${TOTAL}</div>
+      <div class="stagedots">${STAGES.map(()=>'<div class="sdot done"></div>').join('')}</div>
+      <div class="ryota"><span class="spark">✨</span> ${who}さん、<br>RYOTA先生にこの画面を見せてね <span class="spark">✨</span></div>
+      <button class="btn ghost" onclick="renderTitle()" style="margin-top:16px;">もう一度あそぶ</button>
+    </div>
+    <div class="foot">看護英GO GO GO!! ・ Complete 🎓</div>`;
+}
+
+renderTitle();
+</script>
+</body>
+</html>
